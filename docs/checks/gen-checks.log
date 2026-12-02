@@ -1,0 +1,19 @@
+﻿AC���|״̬��|����ֵ|ʵ��ֵ|֤���ļ�
+AC1|����ǩ��������|401|401|docs/checks/ac1-signature.log
+AC1|ʱ���ƫ��301�뷵����|401|401|docs/checks/ac1-signature.log
+AC1|ʱ�����ǰ400�뷵����|401|401|docs/checks/ac1-signature.log
+AC1|��Чǩ��������|200|200|docs/checks/ac1-signature.log
+AC2|ͬһX-Request-Id�ύ3��������������|1|1|docs/checks/ac2-idempotency.log
+AC2|�ظ��ύlead_refһ��(��ֵͬ����)|1|1|docs/checks/ac2-idempotency.log
+AC2|�ظ��ύ���ϵͳ��������|0|0|docs/checks/ac2-idempotency.log
+AC3|strong���к���������|1|1|docs/checks/ac3-collision.log
+AC3|strong���з���ͬһlead_ref|LD9A6D739163B2|LD9A6D739163B2|docs/checks/ac3-collision.log
+AC3|����ϵͳ��������|1|1|docs/checks/ac3-collision.log
+AC3|ϵͳ��������|system|system|docs/checks/ac3-collision.log
+AC3|ϵͳ��������|��ҵ�ٴ�����|��ҵ�ٴ�����|docs/checks/ac3-collision.log
+AC4|ȱ��consent_at������|422|422|docs/checks/ac4-consent-ratelimit.log
+AC4|ͬ�ֻ��ŵ�4���ύ������|429|429|docs/checks/ac4-consent-ratelimit.log
+AC4|ͬ�ֻ���ǰ3���ύ���������|200,200,200|200,200,200|docs/checks/ac4-consent-ratelimit.log
+AC4|�����ֻ��Ų���Ӱ�췵����|200|200|docs/checks/ac4-consent-ratelimit.log
+
+RESULT: ALL 16 CHECKS PASS (expected == actual)

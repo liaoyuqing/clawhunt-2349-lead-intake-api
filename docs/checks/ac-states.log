@@ -1,0 +1,17 @@
+AC编号|状态项|期望值|实测值|证据文件
+AC1|错误签名返回码|401|401|docs/checks/ac1-signature.log
+AC1|时间戳偏差301秒返回码|401|401|docs/checks/ac1-signature.log
+AC1|时间戳超前400秒返回码|401|401|docs/checks/ac1-signature.log
+AC1|有效签名返回码|200|200|docs/checks/ac1-signature.log
+AC2|同一X-Request-Id提交3次生成线索条数|1|1|docs/checks/ac2-idempotency.log
+AC2|重复提交lead_ref一致(不同值个数)|1|1|docs/checks/ac2-idempotency.log
+AC2|重复提交后的系统跟进条数|0|0|docs/checks/ac2-idempotency.log
+AC3|strong命中后线索总数|1|1|docs/checks/ac3-collision.log
+AC3|strong命中返回同一lead_ref|LD9A6D739163B2|LD9A6D739163B2|docs/checks/ac3-collision.log
+AC3|新增系统跟进条数|1|1|docs/checks/ac3-collision.log
+AC3|系统跟进类型|system|system|docs/checks/ac3-collision.log
+AC3|系统跟进内容|企业再次留资|企业再次留资|docs/checks/ac3-collision.log
+AC4|缺少consent_at返回码|422|422|docs/checks/ac4-consent-ratelimit.log
+AC4|同手机号第4次提交返回码|429|429|docs/checks/ac4-consent-ratelimit.log
+AC4|同手机号前3次提交返回码组合|200,200,200|200,200,200|docs/checks/ac4-consent-ratelimit.log
+AC4|其他手机号不受影响返回码|200|200|docs/checks/ac4-consent-ratelimit.log

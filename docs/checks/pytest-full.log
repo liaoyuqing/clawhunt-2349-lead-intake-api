@@ -1,0 +1,27 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-8.3.3, pluggy-1.7.0 -- E:\AI�ӵ�\Clawhunt\delivery\work\2349\repo\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: E:\AI�ӵ�\Clawhunt\delivery\work\2349\repo
+plugins: anyio-4.16.0
+collecting ... collected 12 items
+
+tests/test_collision.py::test_strong_collision_appends_followup PASSED   [  8%]
+tests/test_consent_and_rate_limit.py::test_missing_consent_at_returns_422 PASSED [ 16%]
+tests/test_consent_and_rate_limit.py::test_blank_consent_at_returns_422 PASSED [ 25%]
+tests/test_consent_and_rate_limit.py::test_fourth_submission_within_window_returns_429 PASSED [ 33%]
+tests/test_consent_and_rate_limit.py::test_rate_limit_is_per_mobile PASSED [ 41%]
+tests/test_idempotency.py::test_same_request_id_creates_one_lead PASSED  [ 50%]
+tests/test_reverse_control.py::test_reverse_control_idempotency_breaks_when_disabled SKIPPED [ 58%]
+tests/test_signature.py::test_wrong_signature_returns_401 PASSED         [ 66%]
+tests/test_signature.py::test_timestamp_skew_over_300_returns_401 PASSED [ 75%]
+tests/test_signature.py::test_future_timestamp_skew_over_300_returns_401 PASSED [ 83%]
+tests/test_signature.py::test_valid_signature_within_window_succeeds PASSED [ 91%]
+tests/test_signature.py::test_missing_headers_returns_401 PASSED         [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:40
+  E:\AI�ӵ�\Clawhunt\delivery\work\2349\repo\.venv\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================== 11 passed, 1 skipped, 1 warning in 0.37s ===================
