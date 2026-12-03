@@ -25,14 +25,63 @@ CHECKS.mkdir(parents=True, exist_ok=True)
 CHANNEL_KEY = "website-hk"
 CHANNEL_SECRET = "test-secret-not-real"
 
-os.environ["INBOUND_DATABASE_URL"] = "sqlite://"
+DB_URL = os.environ.get("INBOUND_DATABASE_URL", "sqlite://").strip() or "sqlite://"
+IS_POSTGRES = DB_URL.startswith("postgresql")
+os.environ["INBOUND_DATABASE_URL"] = DB_URL
 os.environ["INBOUND_REDIS_URL"] = ""
 os.environ["INBOUND_CHANNELS_JSON"] = '{"website-hk": "test-secret-not-real"}'
 os.environ["INBOUND_IDEMPOTENCY_ENABLED"] = "1"
+os.environ["INBOUND_DB_AUTO_INIT"] = "none" if IS_POSTGRES else "create_all"
 
 from fastapi.testclient import TestClient  # noqa: E402
 from app.main import create_app  # noqa: E402
 from app.models import FollowUp, Lead  # noqa: E402
+
+
+def ensure_schema() -> None:
+    """On PostgreSQL make sure the Alembic-built schema exists."""
+    if not IS_POSTGRES:
+        return
+    import subprocess
+
+    from sqlalchemy import create_engine, inspect
+
+    engine = create_engine(DB_URL, future=True)
+    try:
+        names = set(inspect(engine).get_table_names())
+    finally:
+        engine.dispose()
+    if {"leads", "follow_ups", "notifications"}.issubset(names):
+        return
+    env = dict(os.environ)
+    env["INBOUND_DATABASE_URL"] = DB_URL
+    subprocess.run(
+        [sys.executable, "-m", "alembic", "upgrade", "head"],
+        cwd=str(REPO),
+        env=env,
+        check=True,
+    )
+
+
+def db_fingerprint() -> str:
+    """One-line description of the database the evidence was produced on."""
+    from sqlalchemy import create_engine, text
+
+    engine = create_engine(DB_URL, future=True)
+    try:
+        with engine.connect() as conn:
+            if IS_POSTGRES:
+                version = conn.execute(text("select version()")).scalar()
+                database = conn.execute(text("select current_database()")).scalar()
+                return f"[db=postgresql database={database} select version()={version}]"
+            return "[db=sqlite (offline default)]"
+    finally:
+        engine.dispose()
+
+
+def write_log(name: str, log: list) -> None:
+    body = [db_fingerprint()] + list(log)
+    (CHECKS / name).write_text("\n".join(body) + "\n", encoding="utf-8")
 
 
 def sign(secret: str, ts: str, body: bytes) -> str:
@@ -74,6 +123,17 @@ def post(client, body_obj, *, request_id=None, timestamp=None, signature=None, s
     return client.post("/api/sales/inbound-leads", content=body, headers=headers)
 
 
+def reset_tables(client):
+    """Start each AC block from empty business tables (PostgreSQL isolation)."""
+    if IS_POSTGRES:
+        from sqlalchemy import text
+
+        with client.app.state.engine.begin() as conn:
+            conn.execute(
+                text("TRUNCATE TABLE leads, follow_ups, notifications RESTART IDENTITY CASCADE")
+            )
+
+
 def counts(client):
     with client.app.state.session_factory() as db:
         leads = db.query(Lead).all()
@@ -94,6 +154,7 @@ def run_ac1():
     log = []
     app = create_app()
     with TestClient(app) as client:
+        reset_tables(client)
         r_bad = post(client, payload(), signature="not-a-valid-signature")
         log.append(f"wrong_signature status={r_bad.status_code} reason={r_bad.json().get('detail', {})}")
         record("AC1", "错误签名返回码", 401, r_bad.status_code, "docs/checks/ac1-signature.log")
@@ -111,13 +172,14 @@ def run_ac1():
         r_ok = post(client, payload(contact_mobile="13800000103"))
         log.append(f"valid_signature status={r_ok.status_code} lead_ref={r_ok.json().get('lead_ref')}")
         record("AC1", "有效签名返回码", 200, r_ok.status_code, "docs/checks/ac1-signature.log")
-    (CHECKS / "ac1-signature.log").write_text("\n".join(log) + "\n", encoding="utf-8")
+    write_log("ac1-signature.log", log)
 
 
 def run_ac2():
     log = []
     app = create_app()
     with TestClient(app) as client:
+        reset_tables(client)
         rid = "req-ac2-fixed-0001"
         refs = []
         for i in range(3):
@@ -129,13 +191,14 @@ def run_ac2():
         record("AC2", "同一X-Request-Id提交3次生成线索条数", 1, len(leads), "docs/checks/ac2-idempotency.log")
         record("AC2", "重复提交lead_ref一致(不同值个数)", 1, len(set(refs)), "docs/checks/ac2-idempotency.log")
         record("AC2", "重复提交后的系统跟进条数", 0, len(follow_ups), "docs/checks/ac2-idempotency.log")
-    (CHECKS / "ac2-idempotency.log").write_text("\n".join(log) + "\n", encoding="utf-8")
+    write_log("ac2-idempotency.log", log)
 
 
 def run_ac3():
     log = []
     app = create_app()
     with TestClient(app) as client:
+        reset_tables(client)
         r1 = post(client, payload(contact_mobile="13800000301"))
         r2 = post(client, payload(contact_mobile="13800000301", utm_source="wechat"))
         leads, follow_ups = counts(client)
@@ -149,13 +212,14 @@ def run_ac3():
         record("AC3", "新增系统跟进条数", 1, len(follow_ups), "docs/checks/ac3-collision.log")
         record("AC3", "系统跟进类型", "system", follow_ups[0].type if follow_ups else "none", "docs/checks/ac3-collision.log")
         record("AC3", "系统跟进内容", "企业再次留资", follow_ups[0].content if follow_ups else "none", "docs/checks/ac3-collision.log")
-    (CHECKS / "ac3-collision.log").write_text("\n".join(log) + "\n", encoding="utf-8")
+    write_log("ac3-collision.log", log)
 
 
 def run_ac4():
     log = []
     app = create_app()
     with TestClient(app) as client:
+        reset_tables(client)
         missing = payload(contact_mobile="13800000401")
         missing.pop("consent_at")
         r_missing = post(client, missing)
@@ -173,10 +237,11 @@ def run_ac4():
         r_other = post(client, payload(contact_mobile="13800000403"))
         log.append(f"different_mobile_after_limit status={r_other.status_code}")
         record("AC4", "其他手机号不受影响返回码", 200, r_other.status_code, "docs/checks/ac4-consent-ratelimit.log")
-    (CHECKS / "ac4-consent-ratelimit.log").write_text("\n".join(log) + "\n", encoding="utf-8")
+    write_log("ac4-consent-ratelimit.log", log)
 
 
 def main() -> int:
+    ensure_schema()
     run_ac1()
     run_ac2()
     run_ac3()

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
@@ -22,7 +23,11 @@ from .stores import build_store
 async def lifespan(app: FastAPI):
     settings = Settings()
     engine = make_engine(settings.database_url)
-    init_db(engine)
+    # Table creation can be delegated to the Alembic migration chain. When
+    # INBOUND_DB_AUTO_INIT=none the schema is expected to be built beforehand
+    # with "alembic upgrade head" (used for the PostgreSQL verification runs).
+    if os.getenv("INBOUND_DB_AUTO_INIT", "create_all") != "none":
+        init_db(engine)
     app.state.settings = settings
     app.state.engine = engine
     app.state.session_factory = make_session_factory(engine)

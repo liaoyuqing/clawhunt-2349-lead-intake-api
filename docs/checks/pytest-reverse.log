@@ -1,7 +1,7 @@
-﻿============================= test session starts =============================
-platform win32 -- Python 3.11.9, pytest-8.3.3, pluggy-1.7.0 -- E:\AI�ӵ�\Clawhunt\delivery\work\2349\repo\.venv\Scripts\python.exe
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-8.3.3, pluggy-1.7.0 -- E:\AI接单\Clawhunt\delivery\work\2349\repo\.venv\Scripts\python.exe
 cachedir: .pytest_cache
-rootdir: E:\AI�ӵ�\Clawhunt\delivery\work\2349\repo
+rootdir: E:\AI接单\Clawhunt\delivery\work\2349\repo
 plugins: anyio-4.16.0
 collecting ... collected 1 item
 
@@ -10,8 +10,8 @@ tests/test_reverse_control.py::test_reverse_control_idempotency_breaks_when_disa
 ================================== FAILURES ===================================
 ____________ test_reverse_control_idempotency_breaks_when_disabled ____________
 
-client = <starlette.testclient.TestClient object at 0x000001E819EF3850>
-signed = <function signed.<locals>._post at 0x000001E819EEF6A0>
+client = <starlette.testclient.TestClient object at 0x0000028F865397D0>
+signed = <function signed.<locals>._post at 0x0000028F86533560>
 
     @pytest.mark.skipif(not REVERSE, reason="reverse control only runs with INBOUND_TEST_REVERSE=1")
     def test_reverse_control_idempotency_breaks_when_disabled(client, signed):
@@ -32,15 +32,15 @@ signed = <function signed.<locals>._post at 0x000001E819EEF6A0>
         # repeat request is short-circuited by the idempotency layer.
 >       assert len(follow_ups) == 0
 E       assert 1 == 0
-E        +  where 1 = len([<app.models.FollowUp object at 0x000001E81A010990>])
+E        +  where 1 = len([<app.models.FollowUp object at 0x0000028F8662EAD0>])
 
 tests\test_reverse_control.py:39: AssertionError
 ============================== warnings summary ===============================
 .venv\Lib\site-packages\starlette\testclient.py:40
-  E:\AI�ӵ�\Clawhunt\delivery\work\2349\repo\.venv\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+  E:\AI接单\Clawhunt\delivery\work\2349\repo\.venv\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/test_reverse_control.py::test_reverse_control_idempotency_breaks_when_disabled
-======================== 1 failed, 1 warning in 0.36s =========================
+======================== 1 failed, 1 warning in 0.46s =========================

@@ -1,4 +1,5 @@
-submit#1 status=200 lead_ref=LDE7AB593A608B
-submit#2 status=200 lead_ref=LDE7AB593A608B
-submit#3 status=200 lead_ref=LDE7AB593A608B
+[db=postgresql database=clawhunt2349 select version()=PostgreSQL 16.16 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 12.3.0 20230508 (Anolis OS 12.3.0-15), 64-bit]
+submit#1 status=200 lead_ref=LDC21B6F25219C
+submit#2 status=200 lead_ref=LDC21B6F25219C
+submit#3 status=200 lead_ref=LDC21B6F25219C
 distinct_lead_refs=1 lead_rows=1

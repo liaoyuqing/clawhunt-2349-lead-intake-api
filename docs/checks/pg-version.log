@@ -1,0 +1,7 @@
+select version(): PostgreSQL 16.16 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 12.3.0 20230508 (Anolis OS 12.3.0-15), 64-bit
+current_database(): clawhunt2349
+show server_version: 16.16
+public tables (4): ['alembic_version', 'follow_ups', 'leads', 'notifications']
+columns[leads] (22): ['id', 'org_id', 'site_id', 'lead_ref', 'channel', 'company_name', 'contact_name', 'contact_mobile', 'contact_mobile_hash', 'intent_space_type', 'intent_seats', 'expected_visit_date', 'utm_source', 'utm_campaign', 'consent_at', 'status', 'pool_bumped_at', 'owner_id', 'created_at', 'created_by', 'updated_at', 'deleted_at']
+columns[follow_ups] (10): ['id', 'org_id', 'site_id', 'lead_id', 'type', 'content', 'created_at', 'created_by', 'updated_at', 'deleted_at']
+columns[notifications] (10): ['id', 'org_id', 'lead_id', 'target_user_id', 'channel', 'message', 'created_at', 'created_by', 'updated_at', 'deleted_at']

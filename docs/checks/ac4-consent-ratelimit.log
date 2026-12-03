@@ -1,3 +1,4 @@
+[db=postgresql database=clawhunt2349 select version()=PostgreSQL 16.16 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 12.3.0 20230508 (Anolis OS 12.3.0-15), 64-bit]
 missing_consent_at status=422
 four_submissions_same_mobile codes=[200, 200, 200, 429]
 different_mobile_after_limit status=200

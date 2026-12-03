@@ -1,4 +1,5 @@
-first status=200 lead_ref=LD9A6D739163B2
-second status=200 lead_ref=LD9A6D739163B2
+[db=postgresql database=clawhunt2349 select version()=PostgreSQL 16.16 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 12.3.0 20230508 (Anolis OS 12.3.0-15), 64-bit]
+first status=200 lead_ref=LDEF3BDDC4FB40
+second status=200 lead_ref=LDEF3BDDC4FB40
 lead_rows=1 follow_up_rows=1
 follow_up.type=system content=企业再次留资

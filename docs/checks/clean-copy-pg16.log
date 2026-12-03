@@ -1,0 +1,88 @@
+Clean-copy re-run from a pristine duplicate of the repository (no .venv, fresh venv install).
+Database: PostgreSQL 16 (clawhunt2349).
+
+== alembic current ==
+python.exe : INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+At line:9 char:13
++ $lines.Add((& .venv\Scripts\python.exe -m alembic current 2>&1 | Out- ...
++             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO  [alembic....PostgresqlImpl.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+0001_initial (head)
+alembic_exit=0
+
+== pytest -q ==
+........s.....                                                           [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:40
+  E:\AI接单\Clawhunt\delivery\work\2349\clean2\.venv\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+13 passed, 1 skipped, 1 warning in 13.68s
+pytest_exit=0
+
+== gen_checks.py ==
+AC编号|状态项|期望值|实测值|证据文件
+AC1|错误签名返回码|401|401|docs/checks/ac1-signature.log
+AC1|时间戳偏差301秒返回码|401|401|docs/checks/ac1-signature.log
+AC1|时间戳超前400秒返回码|401|401|docs/checks/ac1-signature.log
+AC1|有效签名返回码|200|200|docs/checks/ac1-signature.log
+AC2|同一X-Request-Id提交3次生成线索条数|1|1|docs/checks/ac2-idempotency.log
+AC2|重复提交lead_ref一致(不同值个数)|1|1|docs/checks/ac2-idempotency.log
+AC2|重复提交后的系统跟进条数|0|0|docs/checks/ac2-idempotency.log
+AC3|strong命中后线索总数|1|1|docs/checks/ac3-collision.log
+AC3|strong命中返回同一lead_ref|LD3D5B0284A948|LD3D5B0284A948|docs/checks/ac3-collision.log
+AC3|新增系统跟进条数|1|1|docs/checks/ac3-collision.log
+AC3|系统跟进类型|system|system|docs/checks/ac3-collision.log
+AC3|系统跟进内容|企业再次留资|企业再次留资|docs/checks/ac3-collision.log
+AC4|缺少consent_at返回码|422|422|docs/checks/ac4-consent-ratelimit.log
+AC4|同手机号第4次提交返回码|429|429|docs/checks/ac4-consent-ratelimit.log
+AC4|同手机号前3次提交返回码组合|200,200,200|200,200,200|docs/checks/ac4-consent-ratelimit.log
+AC4|其他手机号不受影响返回码|200|200|docs/checks/ac4-consent-ratelimit.log
+
+RESULT: ALL 16 CHECKS PASS (expected == actual)
+gen_exit=0
+
+== reverse control (INBOUND_TEST_REVERSE=1) ==
+F                                                                        [100%]
+================================== FAILURES ===================================
+____________ test_reverse_control_idempotency_breaks_when_disabled ____________
+
+client = <starlette.testclient.TestClient object at 0x000001412981DD50>
+signed = <function signed.<locals>._post at 0x0000014129815580>
+
+    @pytest.mark.skipif(not REVERSE, reason="reverse control only runs with INBOUND_TEST_REVERSE=1")
+    def test_reverse_control_idempotency_breaks_when_disabled(client, signed):
+        rid = "rev-" + os.urandom(6).hex()
+        first = signed(base_payload(contact_mobile="13700000009"), request_id=rid)
+        second = signed(base_payload(contact_mobile="13700000009"), request_id=rid)
+        assert first.status_code == 200
+        assert second.status_code == 200
+        assert second.json()["lead_ref"] == first.json()["lead_ref"]
+    
+        from app.models import FollowUp, Lead
+    
+        with client.app.state.session_factory() as db:
+            leads = db.query(Lead).all()
+            follow_ups = db.query(FollowUp).all()
+        assert len(leads) == 1
+        # This is the idempotency-sensitive assertion: it holds only when the
+        # repeat request is short-circuited by the idempotency layer.
+>       assert len(follow_ups) == 0
+E       assert 1 == 0
+E        +  where 1 = len([<app.models.FollowUp object at 0x00000141298D6DD0>])
+
+tests\test_reverse_control.py:39: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:40
+  E:\AI接单\Clawhunt\delivery\work\2349\clean2\.venv\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_reverse_control.py::test_reverse_control_idempotency_breaks_when_disabled
+1 failed, 1 warning in 2.79s
+reverse_exit=1 (nonzero is the expected pass condition)

@@ -1,0 +1,4 @@
+shared_instance=dazi_test16 public_table_count=19
+shared_instance tables: ['academy_enrollments', 'academy_sessions', 'activities', 'activity_cancel_receipts', 'ai_review_queue', 'alembic_version', 'artifacts', 'audit_record', 'enrollments', 'entitlement_entries', 'entitlement_refunds', 'kb_chunks', 'kb_documents', 'kb_spaces', 'learning_records', 'notification_logs', 'notification_subscriptions', 'processed_events', 'training_camp_applications']
+own_database tables: ['alembic_version', 'follow_ups', 'leads', 'notifications']
+own_business_tables_are_subset_of_expected: True
